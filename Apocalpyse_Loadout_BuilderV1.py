@@ -1,8 +1,5 @@
-
 import json
-
 # Initialize game settings
-
 def initialize_game():
     # Weight Limit (lbs)
     weightLimit = 50
