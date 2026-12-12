@@ -4,7 +4,7 @@ def initialize_game():
     # Weight Limit (lbs)
     weightLimit = 50
 
-    # Initial supplies list
+    # Supplies list
     supplies = [
         # Water & Food
         {"name": "Water Jug", "category": "Food", "weight": 8.3, "bonus": 20, "durability": None, "max_quantity": 2},
@@ -25,7 +25,7 @@ def initialize_game():
 
         # Tools
         {"name": "Duct Tape", "category": "Tools", "weight": 0.5, "bonus": 4, "durability": 5, "max_quantity": 3},
-        {"name": "Binoculars", "category": "Defense", "weight": 1.5, "bonus": 6, "durability": 20, "max_quantity": 1},
+        {"name": "Binoculars", "category": "Tools", "weight": 1.5, "bonus": 6, "durability": 20, "max_quantity": 1},
         {"name": "Flashlight", "category": "Tools", "weight": 0.8, "bonus": 8, "durability": 15, "max_quantity": 2},
         {"name": "Portable Radio", "category": "Tools", "weight": 1.5, "bonus": 10, "durability": 15, "max_quantity": 1},
 
@@ -35,7 +35,7 @@ def initialize_game():
         {"name": "Compound Bow", "category": "Defense", "weight": 4.0, "bonus": 14, "durability": 15, "max_quantity": 1},
         {"name": "Machete", "category": "Defense", "weight": 3.0, "bonus": 12, "durability": 20, "max_quantity": 1},
     ]
-
+    
     return weightLimit, supplies
 
 # Function that keeps track of number of items in a specfic loadout
@@ -66,10 +66,9 @@ def display_menu():
 
 
 # Display available supplies
-
 def display_supplies(supplies):
     print("\n===== AVAILABLE SUPPLIES =====")
-
+    # Prints a list of supplies by parsing the supplies dictionary through the 
     for i, item in enumerate(supplies, 1):
         print(f"{i}. {item['name']} - {item['weight']} lbs (Max: {item['max_quantity']})")
 
@@ -77,46 +76,54 @@ def display_supplies(supplies):
 # Calculate total weight
 
 def calculate_weight(loadout):
-    totalWeight = 0
+    total_weight = 0
 
     for item in loadout:
-        totalWeight += item["weight"]
+        total_weight += item["weight"]
 
-    return round(totalWeight, 2)
+    return round(total_weight, 2)
 
 
 # Display current loadout
 
 def display_loadout(loadout, weightLimit):
     print("\n===== YOUR LOADOUT =====")
-
+    # Checks if loadout is empty
     if len(loadout) == 0:
         print("Your loadout is empty.")
     else:
+        # Prints each weight of every item in the current loadout
         for i, item in enumerate(loadout, 1):
             print(i, item["name"], "-", item["weight"], "lbs")
 
-    totalWeight = calculate_weight(loadout)
+    # Prints total weight, the weight limit, and the remaining weight after calculating total_weight
+    total_weight = calculate_weight(loadout)
 
-    print("\nTotal Weight:", totalWeight, "lbs")
+    print("\nTotal Weight:", total_weight, "lbs")
     print("Weight Limit:", weightLimit, "lbs")
-    print("Remaining Weight:", round(weightLimit - totalWeight, 2), "lbs")
+    print("Remaining Weight:", round(weightLimit - total_weight, 2), "lbs")
 
 
 # Add item to loadout
-
 def add_item(supplies, loadout, weightLimit):
+    # Displays the supplies list first to show the user the supplies they can add to their loadout
     display_supplies(supplies)
 
+    # A try except block is necessary to catch if the user enters something other than a valid number like a string
     try:
+        # User Input
         choice = int(input("\nChoose an item to add: "))
 
+        # If the user inputted a number, check if its out of range for the number of supplies avalible
         if choice < 1 or choice > len(supplies):
             print("Invalid item selection.")
             return
-
+        
+        # Takes the number that the user inputted and translates it to supplies list
         item = supplies[choice - 1]
+        # Finds the current quantity of item selected in the selected loadout
         current_quantity = item_count(loadout, item["name"])
+
         # Quantity Check
         if current_quantity >= item["max_quantity"]:
             print(f"You can only carry up to {item['max_quantity']} {item['name']}(s).")
@@ -128,6 +135,7 @@ def add_item(supplies, loadout, weightLimit):
             loadout.append(item)
             print(item["name"], "added to your loadout.")
 
+    # If input is not a vaild number, user is notified and sent back to the home screen 
     except ValueError:
         print("Please enter a valid number.")
 
@@ -135,22 +143,26 @@ def add_item(supplies, loadout, weightLimit):
 # Functions to remove item from loadout
 
 def remove_item(loadout, weightLimit):
+    # Checks if loadout is empty
     if len(loadout) == 0:
         print("\nYour loadout is empty.")
         return
 
+    # Display current loadout for user to look through to decide 
     display_loadout(loadout, weightLimit)
 
+    # A try except block is necessary to catch if the user enters something other than a valid number like a string 
     try:
         choice = int(input("\nChoose an item to remove: "))
-
+        # If the user inputted a number, check if its out of range for the number of supplies in the current loadout
         if choice < 1 or choice > len(loadout):
             print("Invalid item selection.")
             return
-
+        
+        # Gets the name of the item in the loadout and removes it using .pop()
         removedItem = loadout.pop(choice - 1)
         print(removedItem["name"], "removed from your loadout.")
-
+    # If input is not a vaild number, user is notified and sent back to the home screen 
     except ValueError:
         print("Please enter a valid number.")
 
@@ -162,6 +174,7 @@ def clear_loadout(loadout):
     if len(loadout) == 0:
         print("\nYour loadout is already empty.")
     else:
+        # Checks with user if they want to clear the loadout
         confirm = input("\nAre you sure you want to clear your loadout? (y/n): ")
 
         if confirm.lower() == "y":
@@ -174,6 +187,7 @@ def clear_loadout(loadout):
 # Choose a survival scenario
 
 def choose_scenario():
+    # Prints all scenarios options 
     print("\n===== CHOOSE A SCENARIO =====")
     print("1. Zombie Outbreak")
     print("2. Nuclear Fallout")
@@ -181,6 +195,7 @@ def choose_scenario():
     print("4. Deserted Island")
     print("5. Arctic Survival")
 
+    # Asks user what scenario they want and returns the scenario name dependant on their choice
     choice = input("\nChoose a scenario: ")
 
     if choice == "1":
@@ -201,6 +216,7 @@ def choose_scenario():
 # Scenario scoring multipliers
 
 def get_multipliers():
+    # Multiplier dictionary that increases score based on what category the item is in.
     multipliers = {
         "Zombie Outbreak": {"Food": 1.2, "Medical": 1.5, "Shelter": 1.0, "Tools": 1.2, "Defense": 2.0},
         "Nuclear Fallout": {"Food": 1.5, "Medical": 2.0, "Shelter": 1.2, "Tools": 1.3, "Defense": 1.1},
@@ -215,22 +231,25 @@ def get_multipliers():
 # Calculate survival score
 
 def calculate_score(loadout, scenario):
+    # Gets dictionary of multipliers
     multipliers = get_multipliers()
-    totalScore = 0
+    total_score = 0
 
+    # Goes through each item in the loadout and applies the multiplier to the total score
     for item in loadout:
         category = item["category"]
         bonus = item["bonus"]
         multiplier = multipliers[scenario][category]
 
-        totalScore += bonus * multiplier
+        total_score += bonus * multiplier
 
-    return round(totalScore, 2)
+    return round(total_score, 2)
 
 
 # Determine survival readiness rank
 
 def get_survival_rank(score):
+    # Takes in the total score of the loadout and ranks it via comparing it to set values
     if score < 50:
         return "Unprepared", "Your loadout has very few useful supplies."
     elif score < 100:
@@ -246,6 +265,7 @@ def get_survival_rank(score):
 # Display survival readiness report
 
 def display_survival_report(loadout, scenario):
+    # Get the multipliers and initial category score
     multipliers = get_multipliers()
     categoryScores = {
         "Food": 0,
@@ -254,39 +274,41 @@ def display_survival_report(loadout, scenario):
         "Tools": 0,
         "Defense": 0
     }
-
+    
     print("\n===== SURVIVAL READINESS REPORT =====")
     print("Scenario:", scenario)
-
+    # Checks if loadout is empty
     if len(loadout) == 0:
         print("\nYour loadout is empty.")
         print("Add supplies to improve your survival readiness.")
 
-    totalScore = 0
+    total_score = 0
 
     print("\n===== ITEM SCORE BREAKDOWN =====")
-
+    # Parses through each item in the loadout and applies the multipliers and bonuses to the total score
     for item in loadout:
         category = item["category"]
         multiplier = multipliers[scenario][category]
         itemScore = item["bonus"] * multiplier
 
         categoryScores[category] += itemScore
-        totalScore += itemScore
-
+        total_score += itemScore
+        # Prints each item total points based on the scenario chosen
         print(item["name"], "=", item["bonus"], "x", multiplier, "=", round(itemScore, 2), "points")
 
-    totalScore = round(totalScore, 2)
-
-    rank, explanation = get_survival_rank(totalScore)
+    # Rounds total score to 2 decimal places
+    total_score = round(total_score, 2)
+    # Assigns the rank and explaination varibles from the get_survival_rank function and prints the results
+    rank, explanation = get_survival_rank(total_score)
 
     print("\n===== YOUR RESULTS =====")
-    print("Survival Readiness Score:", totalScore, "points")
+    print("Survival Readiness Score:", total_score, "points")
     print("Survival Rank:", rank)
     print(explanation)
 
     print("\n===== CATEGORY BREAKDOWN =====")
 
+    # Iterates through each category and shows each point total for every category
     for category, score in categoryScores.items():
         print(category + ":", round(score, 2), "points")
 
@@ -300,22 +322,24 @@ def display_survival_report(loadout, scenario):
 
 
 # Save current loadout
-
 def save_loadout(loadout, scenario):
     data = {
         "items": [item["name"] for item in loadout],
         "scenario": scenario
     }
-
-    with open("loadout.json", "w") as file:
-        json.dump(data, file)
-
-    print("Loadout saved successfully!")
+    # Try Exception block exists to catch any OSError (if file is locked, read only, or is currently being used)
+    try:
+        with open("loadout.json", "w") as file:
+            json.dump(data, file)
+        print("Loadout saved successfully!")
+    # If the file is read-only for some reason, a OSError will happen.
+    except OSError:
+        print("Could not save file. Is file being used or read only?")
 
 
 # Load a saved loadout
-
 def load_loadout(supplies, weightLimit):
+    # Try Exception block exists to catch any corrupted/wrong or missing loadout.json files 
     try:
         with open("loadout.json", "r") as file:
             data = json.load(file)
@@ -329,7 +353,7 @@ def load_loadout(supplies, weightLimit):
             return None, None
 
         scenario = data.get("scenario")
-
+        # List of scenarios
         scenarios = [
             "Zombie Outbreak",
             "Nuclear Fallout",
@@ -337,22 +361,23 @@ def load_loadout(supplies, weightLimit):
             "Deserted Island",
             "Arctic Survival"
         ]
-
+        # Check to see if any scenario is not a scenario in the loadout builder
         if scenario is not None and scenario not in scenarios:
             print("Invalid saved scenario.")
             return None, None
 
         loadout = []
-
+    
         for name in data["items"]:
             found = False
-
+            
             for item in supplies:
                 if item["name"] == name:
                     # Capacity check if saved loadout has too many items in it
                     if item_count(loadout, item["name"]) >= item["max_quantity"]:
                         print(f"Saved loadout exceeds the max limit for {item['name']}.")
                         return None, None
+                    # Weight check if saved loadout has too much weight
                     if calculate_weight(loadout) + item["weight"] > weightLimit:
                         print("Saved loadout exceeds weight limit.")
                         return None, None
@@ -380,62 +405,72 @@ def load_loadout(supplies, weightLimit):
 # Main simulation
 
 def main():
+    
     weightLimit, supplies = initialize_game()
     loadout = []
     scenario = None
-
     print("\nWelcome to the Apocalypse Loadout Simulator!")
 
+    # While menu loop to keep the loadout builder running until the game is exited by user
     while True:
         display_menu()
         choice = input("\nChoose an option: ")
-
+        # Displays supplies menu
         if choice == "1":
             display_supplies(supplies)
 
+        # Displays current loadout
         elif choice == "2":
             display_loadout(loadout, weightLimit)
 
+        # Displays supplies menu and require user to input a supply number they want in their loadout.
         elif choice == "3":
             add_item(supplies, loadout, weightLimit)
 
+        # Displays user's current loadout and require user to input a supply number they want to remove in their loadout.
         elif choice == "4":
             remove_item(loadout, weightLimit)
 
+        # Presents the user with a choice to delete their current loadout or not.
         elif choice == "5":
             clear_loadout(loadout)
 
+        # Displays scenario choice menu
         elif choice == "6":
             selectedScenario = choose_scenario()
-
+            # If the scenario is defined already, the new scenario the user chooses will replace the old scenario
             if selectedScenario is not None:
                 scenario = selectedScenario
                 print("Scenario selected:", scenario)
 
+        # Runs user's current loadout against a chosen scenario
         elif choice == "7":
+            # If user doesnt have a scenario chosen from choice 6, user is put back to the home screen.
             if scenario is None:
                 print("Please choose a scenario first.")
             else:
                 display_survival_report(loadout, scenario)
 
+        # Saves the user's current loadout to a loadout.json file
         elif choice == "8":
             save_loadout(loadout, scenario)
 
+        # Loads the user's current loadout from loadout.json file
         elif choice == "9":
             loadedLoadout, loadedScenario = load_loadout(supplies, weightLimit)
 
             if loadedLoadout is not None:
                 loadout = loadedLoadout
                 scenario = loadedScenario
-
+        # If user wishes to exit, this will end the menu loop
         elif choice == "10":
             print("")
             print("Thanks for playing!")
             print("")
             break
-
+        # If no valid number is given from the user, the user is notified they did a misinput.
         else:
             print("That option is not available. Please try again.")
 
-
+# Inital main loop call
 main()
