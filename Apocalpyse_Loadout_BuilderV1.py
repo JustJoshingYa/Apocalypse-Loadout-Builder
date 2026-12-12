@@ -1,4 +1,6 @@
 import json
+import random
+
 # Initialize game settings
 def initialize_game():
     # Weight Limit (lbs)
@@ -262,7 +264,39 @@ def get_survival_rank(score):
         return "Highly Prepared", "Your loadout has an extensive selection of useful supplies."
 
 
-# Display survival readiness report
+# Generate a random scenario event based on the player's items
+def get_scenario_event(loadout, scenario):
+    # nested dictionary of events
+    events = {
+        "Zombie Outbreak": [{"name": "Horde Ambush", "needed": ["Compound Bow", "Machete"], "penalty": -45}, {"name": "City Blackout", "needed": ["Flashlight", "Portable Radio"], "penalty": -10}],
+        "Nuclear Fallout": [{"name": "Contaminated Water", "needed": ["Water Purification Tablets", "Water Jug"], "penalty": -55}, {"name": "Radiation Sickness", "needed": ["First Aid Kit", "Painkillers"], "penalty": -65}],
+        "Wilderness Survival": [{"name": "Sudden Downpour", "needed": ["Tent", "Tarp & Sticks"], "penalty": -35}, {"name": "Bear Encounter", "needed": ["Bear Spray", "Compound Bow"], "penalty": -80}],
+        "Deserted Island": [{"name": "Extreme Heatwave", "needed": ["Water Jug", "Water Purification Tablets"], "penalty": -45}, {"name": "Passing Rescue Ship", "needed": ["Flashlight", "Binoculars"], "penalty": -40}],
+        "Arctic Survival": [{"name": "Sub-Zero Blizzard", "needed": ["Sleeping Bag", "Tent"], "penalty": -90}, {"name": "Frostbite Risk", "needed": ["Blanket", "First Aid Kit"], "penalty": -60}]
+    }
+
+    # Pick one random event for the chosen scenario
+    event = random.choice(events[scenario])
+
+    # Check if the player has any of the helpful items
+    best_item = None
+    for item in loadout:
+        if item["name"] in event["needed"]:
+            if best_item is None or item["bonus"] > best_item["bonus"]:
+                best_item = item
+
+    # Calculate bonus adjustment using the item's bonus value
+    if best_item is not None:
+        adjustment = round(best_item["bonus"] * 1.5, 2)
+        message = f"You used your {best_item['name']} to handle the {event['name']}! (+{adjustment} bonus points)"
+    else:
+        adjustment = event["penalty"]
+        needed_text = " or ".join(event["needed"])
+        message = f"You had no {needed_text} for the {event['name']}. ({adjustment} points)"
+
+    return event["name"], message, adjustment
+
+# Display survival report
 
 def display_survival_report(loadout, scenario):
     # Get the multipliers and initial category score
@@ -296,10 +330,20 @@ def display_survival_report(loadout, scenario):
         # Prints each item total points based on the scenario chosen
         print(item["name"], "=", item["bonus"], "x", multiplier, "=", round(item_score, 2), "points")
 
-    # Rounds total score to 2 decimal places
-    total_score = round(total_score, 2)
-    # Assigns the rank and explaination varibles from the get_survival_rank function and prints the results
+    # Roll a random scenario event and adjust the total score based on items carried
+    event_name, event_message, event_adjustment = get_scenario_event(loadout, scenario)
+    total_score = round(total_score + event_adjustment, 2)
+
+    # Prevent the final score from dropping below 0
+    if total_score < 0:
+        total_score = 0
+
+    # Assigns the rank and explanation variables from the get_survival_rank function and prints the results
     rank, explanation = get_survival_rank(total_score)
+
+    print("\n===== RANDOM SCENARIO EVENT =====")
+    print("Event:", event_name)
+    print(event_message)
 
     print("\n===== YOUR RESULTS =====")
     print("Survival Readiness Score:", total_score, "points")

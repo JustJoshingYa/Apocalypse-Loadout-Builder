@@ -2,7 +2,7 @@
 
 ## Application Purpose
 
-Apocalypse Loadout Builder is a command-line Python simulation where users build their ideal survival loadout to survive a chosen disaster scenario. Users choose from a catalog of supplies while staying within a 50 lb carry-weight limit and quantity restrictions, then the program calculates how well the loadout does against any of the 5 scenarios. The program is designed for fans of survival games who want to test and build the best loadout and get the highest score.
+Apocalypse Loadout Builder is a command-line Python simulation where users build their ideal survival loadout to survive a chosen disaster scenario. Users choose from a catalog of supplies while staying within a 50 lb carry-weight limit and quantity restrictions, then the program calculates how well the loadout does against any of the 5 scenarios and its random event. The program is designed for fans of survival games who want to test and build the best loadout and get the highest score.
 
 ## Team 8's Members
 * Josh Vinod 
@@ -17,7 +17,7 @@ Apocalypse Loadout Builder is a command-line Python simulation where users build
 
 * **Weight and Quantity Restrictions:** The builder prevents users from exceeding the 50 lb weight limit or carrying more than an item's allowed max quantity, while handling invalid or out-of-range menu inputs.
 
-* **Disaster Scenarios:** Supports 5 unique scenarios which apply category multipliers to item bonuses.
+* **Disaster Scenarios:** Supports 5 unique scenarios which apply category multipliers to item bonuses. When ran, a random scenario event will happen. If the user's loadout includes a helpful item, a bonus is earned. If no helpful items are present, a penalty is awarded.
 
 * **Survival Report:** Calculates a survival score and assigns a readiness rank from Unprepared to Highly Prepared. The report will show an item-by-item and category-by-category point breakdown.
 
@@ -65,7 +65,7 @@ python3 Apocalpyse_Loadout_BuilderV1.py
 
    * **6. Choose Scenario:** Lets the user select one of the five disaster scenarios.
 
-   * **7. Check Survival Readiness:** Generates the survival report for the user's current loadout and chosen scenario (a scenario must be selected first).
+   * **7. Check Survival Readiness:** Generates the survival report for the user's current loadout and chosen scenario (a scenario must be selected first). A random scenario event will be run as well which will adjust the score based on the user's items, and displays the final rank.
 
    * **8. Save Loadout:** Saves the user's current items and selected scenario to loadout.json.
 
@@ -78,6 +78,8 @@ python3 Apocalpyse_Loadout_BuilderV1.py
 * **Single Save Slot:** Saving always overwrites loadout.json. Multiple named save files are not supported.
 
 * **Durability Not Used in Scoring:** Durability was planned to be added but due to time constrains, the functionality was dropped. Durability is not currently factored into the readiness score.
+
+* **Randomized Scoring:** When running a scenario, the program rolls a random scenario event each time, so running Option 7 multiple times with the same loadout can produce different scores. There is currently no option to disable random events or set a fixed seed.
 
 * **One Scenario at a Time:** Only a single scenario can be tested at a time.
 
