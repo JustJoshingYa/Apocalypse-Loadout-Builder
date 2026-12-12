@@ -7,37 +7,47 @@ def initialize_game():
     # Initial supplies list
     supplies = [
         # Water & Food
-        {"name": "Water Jug", "category": "Food", "weight": 8.3, "bonus": 20, "durability": None},
-        {"name": "Can of Beans", "category": "Food", "weight": 1.0, "bonus": 5, "durability": None},
-        {"name": "Energy Bar", "category": "Food", "weight": 0.15, "bonus": 3, "durability": None},
+        {"name": "Water Jug", "category": "Food", "weight": 8.3, "bonus": 20, "durability": None, "max_quantity": 2},
+        {"name": "Can of Beans", "category": "Food", "weight": 1.0, "bonus": 5, "durability": None, "max_quantity": 8},
+        {"name": "Energy Bar", "category": "Food", "weight": 0.15, "bonus": 3, "durability": None, "max_quantity": 5},
 
         # Medical
-        {"name": "First Aid Kit", "category": "Medical", "weight": 2.5, "bonus": 18, "durability": None},
-        {"name": "Painkillers", "category": "Medical", "weight": 0.3, "bonus": 12, "durability": None},
-        {"name": "Water Purification Tablets", "category": "Medical", "weight": 0.1, "bonus": 10, "durability": None},
-        {"name": "Bandages", "category": "Medical", "weight": 0.5, "bonus": 6, "durability": None},
+        {"name": "First Aid Kit", "category": "Medical", "weight": 2.5, "bonus": 18, "durability": None, "max_quantity": 2},
+        {"name": "Painkillers", "category": "Medical", "weight": 0.3, "bonus": 12, "durability": None, "max_quantity": 3},
+        {"name": "Water Purification Tablets", "category": "Medical", "weight": 0.1, "bonus": 10, "durability": None, "max_quantity": 3},
+        {"name": "Bandages", "category": "Medical", "weight": 0.5, "bonus": 6, "durability": None, "max_quantity": 5},
 
         # Shelter
-        {"name": "Tent", "category": "Shelter", "weight": 4.0, "bonus": 15, "durability": 15},
-        {"name": "Sleeping Bag", "category": "Shelter", "weight": 3.0, "bonus": 12, "durability": 20},
-        {"name": "Tarp & Sticks", "category": "Shelter", "weight": 1.5, "bonus": 8, "durability": 10},
-        {"name": "Blanket", "category": "Shelter", "weight": 0.2, "bonus": 5, "durability": 2},
+        {"name": "Tent", "category": "Shelter", "weight": 4.0, "bonus": 15, "durability": 15, "max_quantity": 1},
+        {"name": "Sleeping Bag", "category": "Shelter", "weight": 3.0, "bonus": 12, "durability": 20, "max_quantity": 1},
+        {"name": "Tarp & Sticks", "category": "Shelter", "weight": 1.5, "bonus": 8, "durability": 10, "max_quantity": 2},
+        {"name": "Blanket", "category": "Shelter", "weight": 0.2, "bonus": 5, "durability": 2, "max_quantity": 2},
 
         # Tools
-        {"name": "Duct Tape", "category": "Tools", "weight": 0.5, "bonus": 4, "durability": 5},
-        {"name": "Binoculars", "category": "Defense", "weight": 1.5, "bonus": 6, "durability": 20},
-        {"name": "Flashlight", "category": "Tools", "weight": 0.8, "bonus": 8, "durability": 15},
-        {"name": "Portable Radio", "category": "Tools", "weight": 1.5, "bonus": 10, "durability": 15},
+        {"name": "Duct Tape", "category": "Tools", "weight": 0.5, "bonus": 4, "durability": 5, "max_quantity": 3},
+        {"name": "Binoculars", "category": "Defense", "weight": 1.5, "bonus": 6, "durability": 20, "max_quantity": 1},
+        {"name": "Flashlight", "category": "Tools", "weight": 0.8, "bonus": 8, "durability": 15, "max_quantity": 2},
+        {"name": "Portable Radio", "category": "Tools", "weight": 1.5, "bonus": 10, "durability": 15, "max_quantity": 1},
 
         # Weapons
-        {"name": "Crowbar", "category": "Defense", "weight": 4.5, "bonus": 8, "durability": 25},
-        {"name": "Bear Spray", "category": "Defense", "weight": 0.3, "bonus": 5, "durability": 3},
-        {"name": "Compound Bow", "category": "Defense", "weight": 4.0, "bonus": 14, "durability": 15},
-        {"name": "Machete", "category": "Defense", "weight": 3.0, "bonus": 12, "durability": 20},
+        {"name": "Crowbar", "category": "Defense", "weight": 4.5, "bonus": 8, "durability": 25, "max_quantity": 1},
+        {"name": "Bear Spray", "category": "Defense", "weight": 0.3, "bonus": 5, "durability": 3, "max_quantity": 2},
+        {"name": "Compound Bow", "category": "Defense", "weight": 4.0, "bonus": 14, "durability": 15, "max_quantity": 1},
+        {"name": "Machete", "category": "Defense", "weight": 3.0, "bonus": 12, "durability": 20, "max_quantity": 1},
     ]
 
     return weightLimit, supplies
 
+# Function that keeps track of number of items in a specfic loadout
+def item_count(loadout, item_name):
+    # local variable to keep track of number of items in loadout already
+    count = 0
+    # parses through the loadout, looking for multiple items. If multiple items are found, count increases
+    for item in loadout:
+        if item["name"] == item_name:
+            count += 1
+    # returns number of item
+    return count
 
 # Display menu
 
@@ -61,7 +71,7 @@ def display_supplies(supplies):
     print("\n===== AVAILABLE SUPPLIES =====")
 
     for i, item in enumerate(supplies, 1):
-        print(i, item["name"], "-", item["weight"], "lbs")
+        print(f"{i}. {item['name']} - {item['weight']} lbs (Max: {item['max_quantity']})")
 
 
 # Calculate total weight
@@ -106,9 +116,14 @@ def add_item(supplies, loadout, weightLimit):
             return
 
         item = supplies[choice - 1]
-
-        if calculate_weight(loadout) + item["weight"] > weightLimit:
-            print("Adding this item would exceed the weight limit.")
+        current_quantity = item_count(loadout, item["name"])
+        # Quantity Check
+        if current_quantity >= item["max_quantity"]:
+            print(f"You can only carry up to {item['max_quantity']} {item['name']}(s).")
+        # Weight Check
+        elif calculate_weight(loadout) + item["weight"] > weightLimit:
+            print("Adding this item would exceed the weight limit. Please choose another or remove an item")
+        # If checks pass, item is added to loadout
         else:
             loadout.append(item)
             print(item["name"], "added to your loadout.")
@@ -117,7 +132,7 @@ def add_item(supplies, loadout, weightLimit):
         print("Please enter a valid number.")
 
 
-# Remove item from loadout
+# Functions to remove item from loadout
 
 def remove_item(loadout, weightLimit):
     if len(loadout) == 0:
@@ -143,6 +158,7 @@ def remove_item(loadout, weightLimit):
 # Clear current loadout
 
 def clear_loadout(loadout):
+    # Check for if loadout is empty
     if len(loadout) == 0:
         print("\nYour loadout is already empty.")
     else:
@@ -333,6 +349,10 @@ def load_loadout(supplies, weightLimit):
 
             for item in supplies:
                 if item["name"] == name:
+                    # Capacity check if saved loadout has too many items in it
+                    if item_count(loadout, item["name"]) >= item["max_quantity"]:
+                        print(f"Saved loadout exceeds the max limit for {item['name']}.")
+                        return None, None
                     if calculate_weight(loadout) + item["weight"] > weightLimit:
                         print("Saved loadout exceeds weight limit.")
                         return None, None
