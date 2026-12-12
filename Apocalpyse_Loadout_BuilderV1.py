@@ -160,8 +160,8 @@ def remove_item(loadout, weightLimit):
             return
         
         # Gets the name of the item in the loadout and removes it using .pop()
-        removedItem = loadout.pop(choice - 1)
-        print(removedItem["name"], "removed from your loadout.")
+        removed_item = loadout.pop(choice - 1)
+        print(removed_item["name"], "removed from your loadout.")
     # If input is not a vaild number, user is notified and sent back to the home screen 
     except ValueError:
         print("Please enter a valid number.")
@@ -267,7 +267,7 @@ def get_survival_rank(score):
 def display_survival_report(loadout, scenario):
     # Get the multipliers and initial category score
     multipliers = get_multipliers()
-    categoryScores = {
+    category_scores = {
         "Food": 0,
         "Medical": 0,
         "Shelter": 0,
@@ -289,12 +289,12 @@ def display_survival_report(loadout, scenario):
     for item in loadout:
         category = item["category"]
         multiplier = multipliers[scenario][category]
-        itemScore = item["bonus"] * multiplier
+        item_score = item["bonus"] * multiplier
 
-        categoryScores[category] += itemScore
-        total_score += itemScore
+        category_scores[category] += item_score
+        total_score += item_score
         # Prints each item total points based on the scenario chosen
-        print(item["name"], "=", item["bonus"], "x", multiplier, "=", round(itemScore, 2), "points")
+        print(item["name"], "=", item["bonus"], "x", multiplier, "=", round(item_score, 2), "points")
 
     # Rounds total score to 2 decimal places
     total_score = round(total_score, 2)
@@ -309,7 +309,7 @@ def display_survival_report(loadout, scenario):
     print("\n===== CATEGORY BREAKDOWN =====")
 
     # Iterates through each category and shows each point total for every category
-    for category, score in categoryScores.items():
+    for category, score in category_scores.items():
         print(category + ":", round(score, 2), "points")
 
     print("\n===== WHAT DOES YOUR SCORE MEAN? =====")
@@ -437,10 +437,10 @@ def main():
 
         # Displays scenario choice menu
         elif choice == "6":
-            selectedScenario = choose_scenario()
+            selected_scenario = choose_scenario()
             # If the scenario is defined already, the new scenario the user chooses will replace the old scenario
-            if selectedScenario is not None:
-                scenario = selectedScenario
+            if selected_scenario is not None:
+                scenario = selected_scenario
                 print("Scenario selected:", scenario)
 
         # Runs user's current loadout against a chosen scenario
@@ -457,11 +457,11 @@ def main():
 
         # Loads the user's current loadout from loadout.json file
         elif choice == "9":
-            loadedLoadout, loadedScenario = load_loadout(supplies, weightLimit)
+            loaded_loadout, loaded_scenario = load_loadout(supplies, weightLimit)
 
-            if loadedLoadout is not None:
-                loadout = loadedLoadout
-                scenario = loadedScenario
+            if loaded_loadout is not None:
+                loadout = loaded_loadout
+                scenario = loaded_scenario
         # If user wishes to exit, this will end the menu loop
         elif choice == "10":
             print("")
